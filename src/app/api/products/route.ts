@@ -1,5 +1,8 @@
+import dbConfig from "@/config/db.config";
 import Product from "@/models/Product";
 import { NextResponse } from "next/server";
+
+dbConfig();
 
 export async function GET() {
   try {

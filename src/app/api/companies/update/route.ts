@@ -11,13 +11,20 @@ export async function PUT(req: NextRequest) {
         { status: 400 }
       );
     }
-    if (formData.password) {
+    if (formData.password !== "") {
       const encryptedPassword = await bcrypt.hash(formData.password, 10);
       formData.password = encryptedPassword;
     }
     const company = await Company.findOneAndUpdate(
       { email: formData.email },
-      formData
+      {
+        name: formData.name,
+        phone: formData.phone,
+        address: formData.address,
+        ...(formData.password ? { password: formData.password } : {}),
+        profileImage: formData.profileImage,
+      },
+      { new: true }
     );
     if (!company) {
       return NextResponse.json(

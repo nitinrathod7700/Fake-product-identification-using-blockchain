@@ -30,6 +30,11 @@ export const SIDENAV_ITEMS: SideNavItem[] = [
     icon: <IconHistory width="24" height="24" />,
   },
   {
+    title: "Verify Product",
+    path: "/consumer/verify-product",
+    icon: <IconClipboardList width="24" height="24" />,
+  },
+  {
     title: "Settings",
     path: "/consumer/settings",
     icon: <IconSettings width="24" height="24" />,
