@@ -28,9 +28,4 @@ export const SIDENAV_ITEMS: SideNavItem[] = [
     path: "/admin/manage-users",
     icon: <IconUsers width="24" height="24" />,
   },
-  {
-    title: "Settings",
-    path: "/admin/settings",
-    icon: <IconSettings width="24" height="24" />,
-  },
 ];

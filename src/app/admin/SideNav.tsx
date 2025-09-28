@@ -71,12 +71,10 @@ const SideNav = ({ children }: { children: React.ReactNode }) => {
               </Link>
               <div className="navbar-end space-x-4">
                 <div className="dropdown dropdown-left cursor-pointer bg-transparent">
-                  <Image
+                  <img
                     src={user.profileImage!}
                     alt="Avatar"
-                    className="rounded-full"
-                    width={40}
-                    height={40}
+                    className="rounded-full h-12 w-12 object-cover border border-primary"
                     tabIndex={0}
                     role="button"
                   />

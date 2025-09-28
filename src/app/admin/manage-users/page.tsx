@@ -14,7 +14,7 @@ export default function ManageCustomers() {
   const fetchCustomers = async () => {
     setLoading(true);
     try {
-      const res = await axios.get("/api/customers");
+      const res = await axios.get("/api/consumer");
       setCustomers(res.data.customers);
     } catch (error) {
       console.log(error);
@@ -25,7 +25,7 @@ export default function ManageCustomers() {
 
   const approveCustomer = async (id: string, approved: boolean) => {
     try {
-      const res = axios.put(`/api/customers/approve?id=${id}`, {
+      const res = axios.put(`/api/consumer/approve?id=${id}`, {
         approved,
       });
       toast.promise(res, {

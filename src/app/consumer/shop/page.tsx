@@ -1,12 +1,14 @@
 "use client";
 
 import { CATEGORIES, SUB_CATEGORIES } from "@/constant";
+import { useCart } from "@/context/CartContext";
 import { Product } from "@/Types";
 import { IconBasket } from "@tabler/icons-react";
 import { useEffect, useState } from "react";
 
 export default function ShopPage() {
   const [products, setProducts] = useState<Product[]>([]);
+  const { addItem, items } = useCart();
   const [search, setSearch] = useState({
     search: "",
     category: "",
@@ -125,10 +127,15 @@ export default function ShopPage() {
                 <div className="card-actions mt-4">
                   <button
                     className="btn btn-sm btn-outline btn-primary w-full"
-                    onClick={() => alert("Implement Edit Modal")}
+                    onClick={() => addItem(product)}
+                    disabled={product.stock === 0}
                   >
                     <IconBasket className="mr-2" />
-                    Add To Cart
+                    {product.stock === 0
+                      ? "Out of Stock"
+                      : items.find((i) => i._id === product._id)
+                      ? "Added"
+                      : "Add to Cart"}
                   </button>
                 </div>
               </div>

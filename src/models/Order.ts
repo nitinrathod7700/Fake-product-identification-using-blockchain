@@ -8,13 +8,12 @@ const OrderSchema = new Schema(
     delivery_agency: {
       type: Schema.Types.ObjectId,
       ref: "DeliveryAgency",
-      required: true,
     },
     quantity: { type: Number, required: true },
     totalPrice: { type: Number, required: true },
     status: {
       type: String,
-      enum: ["Pending", "Shipped", "Delivered"],
+      enum: ["Pending", "Dispatched", "Shipped", "Delivered"],
       default: "Pending",
     },
     qrCode: { type: String, required: true },

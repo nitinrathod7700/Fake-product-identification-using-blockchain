@@ -37,7 +37,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
           <div className="mx-2 flex-1 px-2">
             <Link
-              href={`/${user.role}/dashboard`}
+              href={`/company/dashboard`}
               className="btn btn-ghost text-3xl"
             >
               <IconCurrencyEthereum size={32} className="" />
@@ -47,12 +47,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <div className="hidden flex-none lg:block">
             <ul className="menu menu-horizontal flex items-center space-x-4">
               <div className="dropdown dropdown-left cursor-pointer bg-transparent">
-                <Image
+                <img
                   src={user.profileImage!}
                   alt="Avatar"
-                  className="rounded-full"
-                  width={40}
-                  height={40}
+                  className="rounded-full h-12 w-12 object-cover border border-primary"
                   tabIndex={0}
                   role="button"
                 />
@@ -99,22 +97,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </div>
         {/* Page content here */}
         <div className="p-6">{children}</div>
-      </div>
-      <div className="drawer-side">
-        <label
-          htmlFor="my-drawer-3"
-          aria-label="close sidebar"
-          className="drawer-overlay"
-        ></label>
-        <ul className="menu bg-base-200 min-h-full w-80 p-4">
-          {/* Sidebar content here */}
-          <li>
-            <a>Sidebar Item 1</a>
-          </li>
-          <li>
-            <a>Sidebar Item 2</a>
-          </li>
-        </ul>
       </div>
     </div>
   );

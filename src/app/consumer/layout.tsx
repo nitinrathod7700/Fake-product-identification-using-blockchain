@@ -5,6 +5,7 @@ import "../globals.css";
 import { useEffect } from "react";
 import axios from "axios";
 import SideNav from "./SideNav";
+import { CartProvider } from "@/context/CartContext";
 
 const Component = ({ children }: { children: React.ReactNode }) => {
   const { setUser } = useAuth();
@@ -18,7 +19,7 @@ const Component = ({ children }: { children: React.ReactNode }) => {
     fetchUser();
   }, []);
   return (
-    <html lang="en" data-theme="light">
+    <html lang="en" data-theme="light" suppressHydrationWarning>
       <head>
         <title>SatyaChain | Scan truth. Block fakes. Trust SatyaChain.</title>
         <meta
@@ -42,7 +43,9 @@ export default function RootLayout({
 }>) {
   return (
     <AuthProvider>
-      <Component>{children}</Component>
+      <CartProvider>
+        <Component>{children}</Component>
+      </CartProvider>
     </AuthProvider>
   );
 }

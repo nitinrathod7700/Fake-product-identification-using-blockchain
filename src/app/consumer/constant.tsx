@@ -25,11 +25,6 @@ export const SIDENAV_ITEMS: SideNavItem[] = [
     icon: <IconShoppingCart width="24" height="24" />,
   },
   {
-    title: "Current Orders",
-    path: "/consumer/current-orders",
-    icon: <IconClipboardList width="24" height="24" />,
-  },
-  {
     title: "Order History",
     path: "/consumer/order-history",
     icon: <IconHistory width="24" height="24" />,

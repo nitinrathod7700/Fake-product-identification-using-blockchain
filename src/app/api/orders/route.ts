@@ -1,10 +1,12 @@
 import Order from "@/models/Order";
+import Product from "@/models/Product";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams;
   const companyId = searchParams.get("companyId");
   const deliveryAgencyId = searchParams.get("deliveryAgencyId");
+  Product;
   try {
     if (!companyId && !deliveryAgencyId) {
       return NextResponse.json(

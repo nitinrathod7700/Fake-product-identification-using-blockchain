@@ -44,6 +44,7 @@ export interface Product {
   price: number;
   category: string;
   sub_category?: string;
+  quantity?: number;
   stock: number;
   company: string | Company;
   images: string[];

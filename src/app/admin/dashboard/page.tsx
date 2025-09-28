@@ -20,36 +20,35 @@ import {
   IconUsers,
   IconBuildingStore,
 } from "@tabler/icons-react";
-import { JSX } from "react";
+import { JSX, useEffect, useState } from "react";
+
+interface DashboardData {
+  totalProducts: number;
+  totalCompanies: number;
+  totalUsers: number;
+  totalRevenue: string;
+  productData: { month: string; products: number }[];
+  revenueData: { month: string; revenue: number }[];
+}
 
 export default function AdminDashboard() {
   const { user } = useAuth();
-
-  if (!user) return <Loading />;
-
-  // 🔹 Sample Data (Replace with API fetched stats)
-  const productData = [
-    { month: "Jan", products: 120 },
-    { month: "Feb", products: 150 },
-    { month: "Mar", products: 200 },
-    { month: "Apr", products: 180 },
-    { month: "May", products: 250 },
-  ];
-
-  const revenueData = [
-    { month: "Jan", revenue: 12 },
-    { month: "Feb", revenue: 18 },
-    { month: "Mar", revenue: 25 },
-    { month: "Apr", revenue: 20 },
-    { month: "May", revenue: 32 },
-  ];
-
-  const stats = {
-    totalProducts: 856,
-    totalCompanies: 42,
-    totalUsers: 1560,
-    totalRevenue: "₹12.4L",
+  const [dashboardData, setDashboardData] = useState<DashboardData | null>(
+    null
+  );
+  const fetchDashboardData = async () => {
+    try {
+      const response = await fetch("/api/dashboard");
+      const data = await response.json();
+      setDashboardData(data);
+    } catch (error) {
+      console.error("Error fetching dashboard data:", error);
+    }
   };
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+  if (!user) return <Loading />;
 
   return (
     <div className="space-y-8">
@@ -61,22 +60,22 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard
           title="Products Listed"
-          value={stats.totalProducts}
+          value={dashboardData?.totalProducts || 0}
           icon={<IconPackage size={32} className="text-primary" />}
         />
         <StatCard
           title="Companies Approved"
-          value={stats.totalCompanies}
+          value={dashboardData?.totalCompanies || 0}
           icon={<IconBuildingStore size={32} className="text-success" />}
         />
         <StatCard
           title="Registered Users"
-          value={stats.totalUsers}
+          value={dashboardData?.totalUsers || 0}
           icon={<IconUsers size={32} className="text-warning" />}
         />
         <StatCard
           title="Revenue Generated"
-          value={stats.totalRevenue}
+          value={dashboardData?.totalRevenue * 100000 + "₹" || "₹0"}
           icon={<IconCoin size={32} className="text-accent" />}
         />
       </div>
@@ -89,7 +88,7 @@ export default function AdminDashboard() {
             Products Added (Monthly)
           </h2>
           <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={productData}>
+            <BarChart data={dashboardData?.productData}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="month" />
               <YAxis />
@@ -105,7 +104,7 @@ export default function AdminDashboard() {
             Revenue Trend (in Lakhs)
           </h2>
           <ResponsiveContainer width="100%" height={300}>
-            <LineChart data={revenueData}>
+            <LineChart data={dashboardData?.revenueData}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="month" />
               <YAxis />

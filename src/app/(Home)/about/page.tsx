@@ -65,9 +65,7 @@ export default function About() {
                 </div>
               </div>
 
-              <button className="btn btn-success btn-lg">
-                Learn How It Works
-              </button>
+              <button className="btn btn-primary">Learn How It Works</button>
             </div>
           </div>
         </div>

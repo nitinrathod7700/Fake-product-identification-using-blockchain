@@ -76,7 +76,7 @@ export const config = {
   matcher: [
     "/",
     "/admin/:path*",
-    "/customer/:path*",
+    "/consumer/:path*",
     "/delivery-agency/:path*",
     "/company/:path*",
   ],

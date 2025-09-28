@@ -1,19 +1,22 @@
-import Loading from "@/components/Loading";
-import { useAuth } from "@/context/AuthContext";
 import {
+  IconBasket,
   IconCurrencyEthereum,
   IconLogout,
   IconMenu4,
 } from "@tabler/icons-react";
 import axios from "axios";
-import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Image from "next/image";
 import toast from "react-hot-toast";
+import Loading from "@/components/Loading";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
 import { SIDENAV_ITEMS } from "../consumer/constant";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
+  const { items } = useCart();
   const router = useRouter();
   const handleLogout = async () => {
     toast.promise(axios.get("/api/auth/logout"), {
@@ -37,22 +40,66 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           </div>
           <div className="mx-2 flex-1 px-2">
             <Link
-              href={`/${user.role}/dashboard`}
+              href={`/consumer/dashboard`}
               className="btn btn-ghost text-3xl"
             >
               <IconCurrencyEthereum size={32} className="" />
               SatyaChain
             </Link>
           </div>
-          <div className="hidden flex-none lg:block">
+          <div className="hidden flex-none lg:flex lg:items-center lg:space-x-4">
+            <div className="dropdown dropdown-end">
+              <div
+                tabIndex={0}
+                role="button"
+                className="btn btn-ghost btn-circle"
+              >
+                <div className="indicator">
+                  <IconBasket size={30} />
+                  <span className="badge badge-sm indicator-item">
+                    {items.length}
+                  </span>
+                </div>
+              </div>
+              <div
+                tabIndex={0}
+                className="card card-compact dropdown-content bg-base-100 z-1 mt-3 w-52 shadow"
+              >
+                {items.length === 0 ? (
+                  <div className="card-body">
+                    <span className="font-bold text-lg">0 Items</span>
+                    <span className="text-info">Cart is empty</span>
+                  </div>
+                ) : (
+                  <div className="card-body">
+                    <span className="font-bold text-lg">
+                      {items.length} Item{items.length > 1 ? "s" : ""}
+                    </span>
+                    <span className="text-info">
+                      Subtotal: ₹{" "}
+                      {items.reduce(
+                        (acc, item) => acc + item.price * (item.quantity || 1),
+                        0
+                      )}
+                    </span>
+                    <div className="card-actions">
+                      <Link
+                        href="/consumer/cart"
+                        className="btn btn-primary btn-block"
+                      >
+                        View Cart
+                      </Link>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
             <ul className="menu menu-horizontal flex items-center space-x-4">
               <div className="dropdown dropdown-left cursor-pointer bg-transparent">
-                <Image
+                <img
                   src={user.profileImage!}
                   alt="Avatar"
-                  className="rounded-full"
-                  width={40}
-                  height={40}
+                  className="rounded-full h-12 w-12 object-cover border border-primary"
                   tabIndex={0}
                   role="button"
                 />
@@ -99,22 +146,6 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         </div>
         {/* Page content here */}
         <div className="p-6">{children}</div>
-      </div>
-      <div className="drawer-side">
-        <label
-          htmlFor="my-drawer-3"
-          aria-label="close sidebar"
-          className="drawer-overlay"
-        ></label>
-        <ul className="menu bg-base-200 min-h-full w-80 p-4">
-          {/* Sidebar content here */}
-          <li>
-            <a>Sidebar Item 1</a>
-          </li>
-          <li>
-            <a>Sidebar Item 2</a>
-          </li>
-        </ul>
       </div>
     </div>
   );

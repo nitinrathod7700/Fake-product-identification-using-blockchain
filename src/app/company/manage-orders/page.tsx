@@ -1,13 +1,22 @@
 "use client";
 import { CATEGORIES, SUB_CATEGORIES } from "@/constant";
 import { useAuth } from "@/context/AuthContext";
-import { Order } from "@/Types";
-import { IconCoinRupee } from "@tabler/icons-react";
+import { DeliveryAgency, Order } from "@/Types";
+import { IconCoinRupee, IconEye } from "@tabler/icons-react";
+import axios from "axios";
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 export default function ManageOrdersPage() {
   const { user } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
+  const [deliveryAgencies, setDeliveryAgencies] = useState<DeliveryAgency[]>(
+    []
+  );
+  const [assigningOrders, setAssigningOrders] = useState<{
+    [orderId: string]: string;
+  }>({});
   const [search, setSearch] = useState({
     search: "",
     category: "",
@@ -20,6 +29,16 @@ export default function ManageOrdersPage() {
       setOrders(data);
     } catch (error) {
       console.error("Error fetching orders:", error);
+    }
+  };
+
+  const fetchDeliveryAgencies = async () => {
+    try {
+      const response = await fetch(`/api/delivery-agencies`);
+      const data = await response.json();
+      setDeliveryAgencies(data.deliveryAgencies);
+    } catch (error) {
+      console.error("Error fetching delivery agencies:", error);
     }
   };
 
@@ -37,7 +56,26 @@ export default function ManageOrdersPage() {
 
   useEffect(() => {
     fetchOrders();
+    fetchDeliveryAgencies();
   }, []);
+
+  const handleAssignAgency = async (orderId: string) => {
+    const agencyId = assigningOrders[orderId];
+    try {
+      const res = axios.patch(`/api/orders/assign-agency`, {
+        orderId,
+        agencyId,
+      });
+      toast.promise(res, {
+        loading: "Assigning agency...",
+        success: "Agency assigned successfully",
+        error: "Error assigning agency",
+      });
+    } catch (error) {
+      console.error("Error assigning agency:", error);
+      toast.error("Error assigning agency");
+    }
+  };
 
   return (
     <div className="p-6 space-y-6">
@@ -108,6 +146,7 @@ export default function ManageOrdersPage() {
               <th>Status</th>
               <th>Order Date</th>
               <th>Delivery Date</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -183,16 +222,56 @@ export default function ManageOrdersPage() {
                         </div>
                       </div>
                     ) : (
-                      "Not Assigned"
+                      <div className="join">
+                        <select
+                          className="select select-bordered w-full join-item"
+                          value={assigningOrders[order._id!] || ""}
+                          onChange={(e) =>
+                            setAssigningOrders({
+                              ...assigningOrders,
+                              [order._id!]: e.target.value,
+                            })
+                          }
+                        >
+                          <option value="" disabled>
+                            Assign Agency
+                          </option>
+                          {deliveryAgencies.map((agency) => (
+                            <option key={agency._id} value={agency._id}>
+                              {agency.name}
+                            </option>
+                          ))}
+                        </select>
+                        <button
+                          className="btn btn-primary join-item"
+                          onClick={() => handleAssignAgency(order._id!)}
+                        >
+                          Assign
+                        </button>
+                      </div>
                     )}
                   </td>
                   <td>{order.quantity}</td>
-                  <td>
-                    <IconCoinRupee /> {order.totalPrice}
-                  </td>
+                  <td>₹{order.totalPrice}</td>
                   <td>{order.status}</td>
-                  <td>{order.orderDate}</td>
-                  <td>{order.deliveryDate}</td>
+                  <td>
+                    {new Date(
+                      order.orderDate as unknown as Date
+                    ).toLocaleDateString()}
+                  </td>
+                  <td>
+                    {new Date(
+                      order.deliveryDate as unknown as Date
+                    ).toLocaleDateString() || "Unknown"}
+                  </td>
+                  <td>
+                    <Link
+                      className="btn btn-sm btn-primary"
+                      href={`/company/view?id=${order._id}`}
+                    >
+                      <IconEye size={20} />
+                    </Link>
+                  </td>
                 </tr>
               ))
             ) : (

@@ -16,33 +16,42 @@ import {
 } from "recharts";
 import Loading from "@/components/Loading";
 import { useAuth } from "@/context/AuthContext";
+import axios from "axios";
 
-// Dummy analytics (replace with API data)
-const revenueData = [
-  { month: "Jan", revenue: 12000 },
-  { month: "Feb", revenue: 15000 },
-  { month: "Mar", revenue: 18000 },
-  { month: "Apr", revenue: 14000 },
-  { month: "May", revenue: 22000 },
-  { month: "Jun", revenue: 19500 },
-];
+interface DashboardData {
+  products: number;
+  orders: number;
+  revenue: number;
+  agencies: number;
+  revenueData: { month: string; revenue: number }[];
+  orderStatusData: { name: string; value: number }[];
+}
 
-const orderStatusData = [
-  { name: "Pending", value: 20 },
-  { name: "Processing", value: 35 },
-  { name: "Delivered", value: 45 },
-];
-
-const COLORS = ["#f97316", "#3b82f6", "#22c55e"];
+const COLORS = ["#f97316", "#3b82f6", "#22c55e", "#eab308", "#8b5cf6"];
 
 export default function CompanyDashboard() {
   const { user } = useAuth();
-  const [stats, setStats] = useState({
-    products: 58,
-    orders: 320,
-    revenue: 112000,
-    agencies: 12,
+  const [stats, setStats] = useState<DashboardData>({
+    products: 0,
+    orders: 0,
+    revenue: 0,
+    agencies: 0,
+    revenueData: [],
+    orderStatusData: [],
   });
+
+  const fetchDashboardData = async () => {
+    try {
+      const res = await axios.get("/api/companies/dashboard");
+      setStats(res.data);
+    } catch (error) {
+      console.error("Error fetching dashboard data:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
 
   if (!user) return <Loading />;
 
@@ -87,7 +96,7 @@ export default function CompanyDashboard() {
             Monthly Revenue
           </h2>
           <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={revenueData}>
+            <BarChart data={stats.revenueData}>
               <CartesianGrid strokeDasharray="3 3" />
               <XAxis dataKey="month" />
               <YAxis />
@@ -105,7 +114,7 @@ export default function CompanyDashboard() {
           <ResponsiveContainer width="100%" height={300}>
             <PieChart>
               <Pie
-                data={orderStatusData}
+                data={stats.orderStatusData}
                 cx="50%"
                 cy="50%"
                 labelLine={false}
@@ -116,7 +125,7 @@ export default function CompanyDashboard() {
                 fill="#8884d8"
                 dataKey="value"
               >
-                {orderStatusData.map((entry, index) => (
+                {stats.orderStatusData.map((entry, index) => (
                   <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
                 ))}
               </Pie>
